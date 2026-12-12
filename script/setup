@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# One-command setup for contributors: activate the git hooks.
+# There are no repo-wide dependencies. Each deck folder with its own
+# package.json installs its tools on demand (cd <folder> && npm install),
+# see CONTRIBUTING.md.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+echo "Configuring git hooks (core.hooksPath = .hooks)..."
+git config core.hooksPath .hooks
+
+echo "Done."
+echo "  - Branch off main, open a pull request; never push directly to main"
+echo "  - Local preview (folders with a package.json): cd <YYYY-MM-DD-slug> && npm install && npm run dev"
