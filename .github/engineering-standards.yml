@@ -1,0 +1,8 @@
+# Engineering-Standards-Status dieses Repos.
+# Single source of truth, gilt host- und agent-übergreifend.
+
+status: applied          # applied | exempt
+tier: team               # team | solo — fehlt das Feld, gilt team
+decided_on: 2026-12-12
+reviewed_on: 2026-12-12
+reason: ""               # optional
