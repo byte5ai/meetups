@@ -10,20 +10,28 @@ on:
       - 'index.html'
       - 'assets/**'
       - '.github/workflows/slides.yml'
+  # PR check: builds every deck (no deploy), so a broken deck shows up in the
+  # PR instead of stopping the next deploy on main. No paths filter here: a
+  # required check must start on every PR.
+  pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
+# PR runs: a new push cancels the old run. Deploys from main share the group
+# "pages" and are never cancelled (a running deploy finishes, the newest
+# queued one follows).
 concurrency:
-  group: pages
-  cancel-in-progress: true
+  group: ${{ github.event_name == 'pull_request' && format('{0}-{1}', github.workflow, github.ref) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    # Hang protection only: a build takes about 1 minute (median of the last
+    # 10 runs on main: 46 s, max 59 s).
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v5
 
@@ -125,12 +133,20 @@ jobs:
           cp -R assets fonts ../dist/2026-05-27-omadia-demo/
 
       - uses: actions/upload-pages-artifact@v4
+        if: github.event_name != 'pull_request'
         with:
           path: dist
 
   deploy:
     needs: build
-    runs-on: ubuntu-latest
+    # Only main is published; PRs and dispatches on other branches just build.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    # Hang protection only: a deploy takes 10-60 s.
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
