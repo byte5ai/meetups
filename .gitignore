@@ -1,0 +1,5 @@
+# Persönliche Agent-Dateien bleiben lokal (Regeln stehen in CONTRIBUTING.md).
+# Nur im Wurzelverzeichnis: Dateien gleichen Namens in Deck-Ordnern sind
+# Vortragsinhalt (z. B. 2026-04-15-openclaw-intro/workspace/AGENTS.md).
+/AGENTS.md
+/CLAUDE.md
